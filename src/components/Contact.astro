@@ -1,0 +1,20 @@
+---
+import { email, github } from '../lib/site';
+---
+<footer class="contact">
+  <h2>Have an internship in mind?</h2>
+  <p>Up to four months, J-1 visa, no sponsorship required.</p>
+  <div class="actions">
+    <a class="button main" href={`mailto:${email}`}>{email}</a>
+    <a class="button white" href={github}>GitHub</a>
+  </div>
+</footer>
+
+<style>
+  .contact { background: var(--contact); color: var(--on-contact); border-radius: var(--radius); padding: clamp(3rem, 6vw, 5.5rem) 1.5rem; text-align: center; }
+  h2 { font-size: clamp(2.25rem, 4.5vw, 4rem); }
+  p { font-size: 1.375rem; line-height: 1.45; margin: 1.5rem 0 1.75rem; }
+  .actions { justify-content: center; }
+  .main { background: var(--contact-button); color: var(--on-contact-button); }
+  @media (max-width: 380px) { .main { padding-inline: 1rem; font-size: 1rem; } }
+</style>

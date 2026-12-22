@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import Experience from '../components/Experience.astro';
+import Illustration from '../components/Illustration.astro';
+import { surface } from '../lib/palette';
+import { getProjects, resume, skills, url } from '../lib/site';
+
+const projects = (await getProjects()).filter((p) => p.data.page);
+---
+<Base description="Matthis Bernardini, master’s student in machine learning at Georgia Tech, looking for an internship of up to four months in the US.">
+  <div class="intro">
+    <h1>Machine learning, <br />from agents to robots</h1>
+    <p class="lead">I am Matthis, a master’s student at Georgia Tech. I am looking for an internship of up to four months. I hold a J-1 visa, so no sponsorship is required.</p>
+    <div class="actions">
+      {resume && <a class="button" href={resume} download>Download résumé</a>}
+      <a class="button white" href="#projects">See projects</a>
+    </div>
+  </div>
+
+  <Experience />
+
+  <section id="projects">
+    <h2>Projects</h2>
+    <ul>
+      {projects.map(({ id, data }, i) => {
+        const wide = i % 4 === 0 || i % 4 === 3;
+        return (
+          <li class:list={{ wide }}>
+            <a class="tile lift" href={url(`projects/${id}/`)} style={surface(data.color)}>
+              <Illustration kind={data.illustration} color={data.color} width={wide ? 752 : 536} height={400} />
+              <div class="text">
+                <h3>{data.title}</h3>
+                {data.where && <p>{data.where}</p>}
+              </div>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    <a class="button" href={url('projects/')}>See all projects</a>
+  </section>
+
+  <section class="card">
+    <h2>Skills</h2>
+    <dl>
+      {skills.map(([area, tools]) => <div><dt>{area}</dt><dd>{tools}</dd></div>)}
+    </dl>
+  </section>
+
+  <Contact />
+</Base>
+
+<style>
+  .actions { justify-content: center; }
+  #projects { padding-block: clamp(2.5rem, 5vw, 4.5rem); scroll-margin-top: 0; }
+  #projects ul { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-block: 1.5rem; }
+  /* 752 / 536: the two columns of the mockup, sharing one 1.5rem gap */
+  li { width: calc((100% - 1.5rem) * 536 / 1288); }
+  li.wide { width: calc((100% - 1.5rem) * 752 / 1288); }
+  .tile { display: flex; flex-direction: column; height: 100%; border-radius: var(--radius); overflow: hidden; text-decoration: none; }
+  .text { padding: 0.75rem 2rem 2rem; margin-top: auto; }
+  h3 { font-size: 1.875rem; line-height: 1.2; letter-spacing: -0.01em; }
+  .text p { font-weight: 600; margin-top: 0.25rem; }
+  dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin-top: 2.5rem; }
+  dt { font-size: 1.375rem; font-weight: 800; }
+  dd { font-size: 1.25rem; line-height: 1.6; color: var(--soft); margin-top: 0.5rem; }
+  @media (max-width: 1120px) { dl { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 1000px) { h3 { font-size: 1.5rem; } }
+  @media (max-width: 480px) { dl { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    li, li.wide { width: 100%; }
+    .text { padding: 0.25rem 1.5rem 1.5rem; }
+  }
+</style>

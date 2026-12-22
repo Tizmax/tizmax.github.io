@@ -1,0 +1,60 @@
+:root {
+  color-scheme: light dark;
+  --ink: #15152e;
+  --yellow: #ffc72e;
+  --coral: #ff6b4a;
+  /* light-dark(Sky, Night) */
+  --page: light-dark(#cde8ff, #12122b);
+  --card: light-dark(#fff, #1f1f45);
+  --text: light-dark(var(--ink), #fff);
+  --soft: light-dark(var(--ink), #d5d7ee);
+  --muted: light-dark(#55566e, #b4b6d6);
+  --button: light-dark(var(--ink), var(--yellow));
+  --on-button: light-dark(#fff, var(--ink));
+  --contact: light-dark(var(--ink), var(--yellow));
+  --on-contact: light-dark(#fff, var(--ink));
+  --contact-button: light-dark(var(--yellow), var(--ink));
+  --on-contact-button: light-dark(var(--ink), #fff);
+  /* Experience chart */
+  --grid: light-dark(#d9dae8, #3a3b6b);
+  --blue: light-dark(#2743e3, #6c83ff);
+  --blue-lane: light-dark(#dce1fb, #303a86);
+  --yellow-lane: light-dark(#fff0c4, #5c4d25);
+  --coral-lane: light-dark(#ffd9d0, #66353a);
+  --radius: 2rem;
+}
+[data-theme='light'] { color-scheme: light; }
+[data-theme='dark'] { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--page); color: var(--text); font: 500 1.125rem/1.55 'Figtree Variable', system-ui, sans-serif; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; text-wrap: balance; }
+h1 { font-size: clamp(2.75rem, 7.8vw, 7rem); letter-spacing: -0.04em; line-height: 1.02; }
+h2 { font-size: clamp(2.25rem, 4vw, 3.5rem); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.contact :focus-visible { outline-color: var(--on-contact); }
+
+.wrap { width: 100%; max-width: 90rem; margin-inline: auto; padding-inline: clamp(1rem, 4.45vw, 4rem); }
+main.wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-bottom: clamp(1rem, 4.45vw, 4rem); }
+.card { background: var(--card); border-radius: var(--radius); padding: clamp(1.75rem, 4vw, 3.5rem) clamp(1.25rem, 3.35vw, 3rem); }
+.intro { text-align: center; padding-block: clamp(2rem, 4vw, 3.5rem) clamp(2.5rem, 5vw, 4.5rem); }
+.lead { font-size: clamp(1.25rem, 1.7vw, 1.5rem); line-height: 1.5; color: var(--soft); max-width: 59rem; margin: 2.25rem auto; text-wrap: pretty; }
+.actions { display: flex; flex-wrap: wrap; gap: 1rem; }
+.button { display: inline-block; padding: 1rem 1.75rem; border-radius: 2rem; font-weight: 700; line-height: 1.35; text-decoration: none; background: var(--button); color: var(--on-button); }
+.button.white { background: #fff; color: var(--ink); }
+.button:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.skip { position: absolute; left: 1rem; top: -5rem; z-index: 1; padding: 0.75rem 1.25rem; border-radius: 1rem; background: var(--button); color: var(--on-button); }
+.skip:focus { top: 1rem; }
+
+/* Coloured project cards */
+.lift { transition: transform 0.2s ease; }
+a.lift:hover { transform: translateY(-4px); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .lift { transition: none; }
+  a.lift:hover { transform: none; }
+}

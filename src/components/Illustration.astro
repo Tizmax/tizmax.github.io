@@ -1,0 +1,21 @@
+---
+import { illustrate, type Kind } from '../lib/illustrations';
+import { palettes, type Color } from '../lib/palette';
+
+// Drawn twice: for its desktop frame, and for a phone so that labels stay readable.
+interface Props { kind: Kind; color: Color; width: number; height: number }
+const { kind, color, width, height } = Astro.props;
+const frames = [['wide', width, height], ['narrow', 400, 300]] as const;
+---
+{frames.map(([size, w, h]) => (
+  <svg class:list={['illustration', size]} viewBox={`0 0 ${w} ${h}`} aria-hidden="true" set:html={illustrate(kind, w, h, palettes[color])} />
+))}
+
+<style>
+  .illustration { display: block; width: 100%; height: auto; }
+  .narrow { display: none; }
+  @media (max-width: 640px) {
+    .wide { display: none; }
+    .narrow { display: block; }
+  }
+</style>

@@ -1,0 +1,144 @@
+---
+// Two degrees, one lane each. The same list of stays is laid out twice in CSS:
+// left to right on a wide screen, top to bottom on a small one.
+type Lane = 'blue' | 'yellow' | 'coral';
+interface Stay { lane: Lane; title: string; role: string; when: string; city: string; x: number; y: number; w: number; end?: boolean }
+
+// ---- Wide chart, 1216 × 612 units. Time runs in months since September 2023.
+const W = 1216, H = 612;
+const m = W / 48.4;
+const t = { irit: 21 * m, back: 25 * m, gt: 28 * m, orange: 32.4 * m, degreeEnd: 39 * m, atlanta: 40 * m, open: 44.4 * m };
+const lanes = { blue: 245, yellow: 435, coral: 340 };
+const half = 38, bar = 34, pad = 21;
+const above = (y: number) => y - half - 134;
+const below = lanes.yellow + half + 14;
+
+const stays: Stay[] = [
+  { lane: 'blue', title: 'ENSEEIHT', role: 'Engineering courses', when: 'Sep 2023 to Dec 2025', city: 'Toulouse', x: 6, y: above(lanes.blue), w: 420 },
+  { lane: 'blue', title: 'IRIT', role: 'Research internship', when: 'Jun to Sep 2025', city: 'Toulouse', x: t.irit + 3, y: above(lanes.blue), w: 250 },
+  { lane: 'yellow', title: 'Georgia Tech Europe', role: 'Courses and teaching', when: 'Spring 2026', city: 'Metz', x: t.gt + pad, y: below, w: 278 },
+  { lane: 'blue', title: 'Orange', role: 'Final-year internship', when: 'May to Nov 2026', city: 'Paris', x: t.orange + 4, y: above(lanes.blue), w: 192 },
+  { lane: 'yellow', title: 'Georgia Tech', role: 'Second semester', when: 'Spring 2027', city: 'Atlanta', x: t.atlanta + 4, y: below, w: 196 },
+  { lane: 'coral', title: 'Your team?', role: 'Up to 4 months, J-1 visa', when: 'From May 2027', city: 'US', x: W - 212, y: above(lanes.coral), w: 212, end: true },
+];
+const years = [2024, 2025, 2026, 2027].map((year, i) => ({ year, x: (4 + 12 * i) * m }));
+const bars: { lane: Lane; from: number; to: number }[] = [
+  { lane: 'blue', from: pad, to: t.irit - 3 },
+  { lane: 'blue', from: t.irit + 3, to: t.back - 3 },
+  { lane: 'blue', from: t.back + 3, to: t.gt - 14 },
+  { lane: 'yellow', from: t.gt + pad, to: t.orange - 10 },
+  { lane: 'blue', from: t.orange + 4, to: t.degreeEnd - pad },
+  { lane: 'yellow', from: t.atlanta + 4, to: t.open - pad },
+  { lane: 'coral', from: t.open + 6 + pad, to: W - pad },
+];
+const moves = bars.slice(3).map((b, i) => {
+  const a = bars[i + 2];
+  const [x1, y1, x2, y2] = [a.to - bar / 2, lanes[a.lane], b.from + bar / 2, lanes[b.lane]];
+  const xm = (x1 + x2) / 2;
+  return `M${x1} ${y1}C${xm + 8} ${y1} ${xm - 8} ${y2} ${x2} ${y2}`;
+});
+const wideLanes = [
+  { lane: 'blue', x: 0, w: t.degreeEnd },
+  { lane: 'yellow', x: t.gt, w: t.open - t.gt },
+  { lane: 'coral', x: t.open + 6, w: W - t.open - 6 },
+] as const;
+
+// ---- Narrow chart: one row of 128 units per stay.
+const row = 128;
+const col = { blue: 20, yellow: 66, coral: 43 };
+const end = (i: number) => i * row + 100;
+const narrowLanes = [
+  { lane: 'blue', from: 0, to: end(3) + 8 },
+  { lane: 'yellow', from: 2 * row, to: end(4) + 8 },
+  { lane: 'coral', from: 5 * row, to: end(5) + 8 },
+] as const;
+const narrowMoves = stays.slice(2).map((s, i) => {
+  const [x1, y1, x2, y2] = [col[stays[i + 1].lane], end(i + 1) - 10, col[s.lane], (i + 2) * row + 18];
+  const ym = (y1 + y2) / 2;
+  return `M${x1} ${y1}C${x1} ${ym + 6} ${x2} ${ym - 6} ${x2} ${y2}`;
+});
+---
+<section id="experience" class="card">
+  <h2>Experience</h2>
+  <div class="legend">
+    <p>Two degrees, four cities</p>
+    <ul>
+      <li class="blue">INP-ENSEEIHT</li>
+      <li class="yellow">Georgia Tech</li>
+      <li class="coral">Open to an internship</li>
+    </ul>
+  </div>
+  <div class="frame">
+    <div class="chart">
+      <svg class="wide" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        {years.map(({ year, x }) => (
+          <g><rect x={x} y="36" width="2" height={H - 36} fill="var(--grid)" /><text x={x} y="20" font-size="20" font-weight="700" fill="var(--muted)">{year}</text></g>
+        ))}
+        {wideLanes.map((l) => <rect x={l.x} y={lanes[l.lane] - half} width={l.w} height={half * 2} rx={half} fill={`var(--${l.lane}-lane)`} />)}
+        {moves.map((d) => <path d={d} class="move" />)}
+        {bars.map((b) => <rect x={b.from} y={lanes[b.lane] - bar / 2} width={b.to - b.from} height={bar} rx={bar / 2} fill={`var(--${b.lane})`} />)}
+      </svg>
+      <svg class="narrow" viewBox={`0 0 86 ${stays.length * row}`} aria-hidden="true">
+        {narrowLanes.map((l) => <rect x={col[l.lane] - 20} y={l.from} width="40" height={l.to - l.from} rx="20" fill={`var(--${l.lane}-lane)`} />)}
+        {narrowMoves.map((d) => <path d={d} class="move" />)}
+        {stays.map((s, i) => <rect x={col[s.lane] - 10} y={i * row + 10} width="20" height="88" rx="10" fill={`var(--${s.lane})`} />)}
+      </svg>
+      <ol>
+        {stays.map((s) => (
+          <li class:list={{ end: s.end }} style={`--x:${s.x.toFixed(1)};--y:${s.y};--w:${s.w}`}>
+            <h3>{s.title}</h3>
+            <p>{s.role}</p>
+            <p class="when">{s.when}</p>
+            <p class="city">
+              <svg viewBox="0 0 16 20" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M8 20C4 14 0 11 0 7.500a8 7.5 0 0 1 16 0C16 11 12 14 8 20ZM8 4.800a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.600Z" /></svg>
+              {s.city}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .card { scroll-margin-top: 1rem; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 2rem; margin: 0.75rem 0 2.5rem; }
+  .legend > p { font-size: 1.5rem; line-height: 1.35; }
+  .legend ul { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
+  .legend li { display: flex; align-items: center; gap: 0.75rem; font-size: 1.25rem; font-weight: 600; }
+  .legend li::before { content: ''; width: 1.5rem; height: 1.5rem; border-radius: 0.375rem; background: var(--key); }
+  .blue { --key: var(--blue); }
+  .yellow { --key: var(--yellow); }
+  .coral { --key: var(--coral); }
+
+  .move { fill: none; stroke: var(--text); stroke-width: 8; stroke-linecap: round; }
+  h3 { letter-spacing: 0; white-space: nowrap; }
+  .when { color: var(--muted); font-weight: 500; }
+  li p { font-weight: 600; }
+  .city { display: flex; align-items: center; font-weight: 700; }
+
+  /* Wide: one em is one chart unit × 10, so labels scale with the drawing */
+  .frame { container-type: inline-size; }
+  .chart { position: relative; font-size: calc(100cqw / 121.6); }
+  .wide { display: block; width: 100%; height: auto; }
+  .narrow { display: none; }
+  ol li { position: absolute; left: calc(var(--x) * 0.1em); top: calc(var(--y) * 0.1em); width: calc(var(--w) * 0.1em); background: var(--card); box-shadow: -0.6em 0 var(--card); }
+  ol h3 { font-size: 2.6em; line-height: calc(34 / 26); }
+  ol p { font-size: 1.8em; line-height: calc(26 / 18); white-space: nowrap; }
+  ol h3 + p { margin-top: calc(2em / 18); }
+  ol p.city { margin-top: calc(3em / 18); gap: calc(8em / 18); }
+  .city svg { width: calc(16em / 18); height: calc(20em / 18); }
+  .end { text-align: right; }
+  .end .city { justify-content: flex-end; }
+
+  @media (max-width: 1120px) {
+    .wide { display: none; }
+    .chart { display: flex; gap: 1.25em; font-size: 1rem; }
+    .narrow { display: block; flex: none; width: 5.375em; height: 48em; }
+    ol li, .end { position: static; width: auto; height: 8em; text-align: left; box-shadow: none; }
+    ol h3 { font-size: 1.375em; }
+    ol p { font-size: 1.0625em; }
+    .end .city { justify-content: flex-start; }
+  }
+  @media (max-width: 360px) { .chart { font-size: 0.78rem; } }
+</style>
